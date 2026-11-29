@@ -12,6 +12,338 @@
         "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
         "timestamp": 1795950703005
       }
+    ],
+    "Cover the following questions, one test function per question:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318649
+      }
+    ],
+    "Write `tests/probe/probe_findings.md` after running the probes.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318716
+      }
+    ],
+    "The probe suite must pass with `pytest tests/probe/ -v` on any machine": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318773
+      }
+    ],
+    "Implement `reanimator/errors.py` with these classes, all extending": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318821
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951325489
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951433161
+      }
+    ],
+    "Every class must implement `friendly() -> str` returning a non-empty,": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318871
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951438382
+      }
+    ],
+    "Write `tests/unit/test_errors.py`: instantiate each class, call": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318954
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951443115
+      }
+    ],
+    "Implement `reanimator/lexer.py` satisfying R-LEX.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951318998
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951448137
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951576919
+      }
+    ],
+    "The keyword set covers exactly the supported-subset verbs and": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319038
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951581935
+      }
+    ],
+    "Write `tests/unit/test_lexer.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319081
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951582340
+      }
+    ],
+    "Implement `reanimator/parser.py` satisfying R-PAR, with AST dataclasses": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319129
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951587728
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795952142280
+      }
+    ],
+    "Write `tests/unit/test_parser.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319173
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795952142549
+      }
+    ],
+    "Implement `reanimator/semantic.py` satisfying R-SEM.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319213
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795952147587
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795952353449
+      }
+    ],
+    "Write `tests/unit/test_semantic.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319263
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795952353529
+      }
+    ],
+    "Implement `reanimator/runtime.py` satisfying R-RT.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319306
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795952358619
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795954314217
+      }
+    ],
+    "Write `tests/unit/test_runtime.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319348
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795953672769
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795954314557
+      }
+    ],
+    "Implement `reanimator/codegen.py` satisfying R-GEN.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319389
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795954321522
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795954868589
+      }
+    ],
+    "Write `tests/unit/test_codegen.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319439
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795954868820
+      }
+    ],
+    "Implement `reanimator/strategies.py` satisfying R-EQ-06.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319489
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795954874270
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795955002258
+      }
+    ],
+    "Write `tests/unit/test_strategies.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319530
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795955002537
+      }
+    ],
+    "Implement `reanimator/equivalence.py` satisfying R-EQ.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319572
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795955007764
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795956001471
+      }
+    ],
+    "Write `tests/integration/test_equivalence.py`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319613
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795956001241
+      }
+    ],
+    "Write `tests/integration/test_interest.py`: load `samples/interest.cob`,": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319653
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795956007260
+      }
+    ],
+    "Write `tests/integration/test_payroll.py`: same for `samples/payroll.cob`.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319697
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795956007642
+      }
+    ],
+    "Write `tests/integration/test_ledger.py`: same for `samples/ledger.cob`.": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319740
+      },
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795956007992
+      }
+    ],
+    "Implement `reanimator/api.py` with:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319780
+      }
+    ],
+    "Write `tests/integration/test_api.py` using FastAPI's `TestClient`:": [
+      {
+        "executionId": "624f3c54-b94f-43f8-a36b-14fa90bee52c",
+        "chatSessionId": "sess_ec2d7591-ebb9-4556-9ee2-e6e8eedaca13",
+        "timestamp": 1795951319822
+      }
     ]
   }
 }

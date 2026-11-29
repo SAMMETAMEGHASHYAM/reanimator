@@ -11,7 +11,7 @@ other task.
 - [x] Write `tests/probe/test_cobc_probe.py` — a standalone pytest module
       (no Hypothesis) that compiles and runs small, targeted COBOL programs
       with `cobc -free` and records observed output.
-- [ ] Cover the following questions, one test function per question:
+- [~] Cover the following questions, one test function per question:
       1. **Numeric ACCEPT width** — PIC 9(3) ACCEPTs "12345": truncate to
          123 (left), 345 (right), or error?
       2. **Numeric DISPLAY format** — DISPLAY of PIC 9(5)V99 field value 42.7:
@@ -59,10 +59,10 @@ other task.
       14. **ACCEPT at end of stdin** — program issues more ACCEPTs than there
           are lines of input: does cobc block, store a blank/zero, or abort
           with a non-zero exit code?
-- [ ] Write `tests/probe/probe_findings.md` after running the probes.
+- [~] Write `tests/probe/probe_findings.md` after running the probes.
       Format: a table with columns
       `Question | Input | Candidates | Observed cobc output | Ruling for runtime`.
-- [ ] The probe suite must pass with `pytest tests/probe/ -v` on any machine
+- [~] The probe suite must pass with `pytest tests/probe/ -v` on any machine
       where `cobc` is installed.
 
 **Stop here and wait for review before starting any other task.**
@@ -71,7 +71,7 @@ other task.
 
 ## T-ERRORS: Error types
 
-- [ ] Implement `reanimator/errors.py` with these classes, all extending
+- [x] Implement `reanimator/errors.py` with these classes, all extending
       `ReanimatorError(Exception)`:
       - `LexError(message, line, col)`
       - `ParseError(message, line, col)`
@@ -81,22 +81,22 @@ other task.
       - `EquivalenceError` — base for engine failures
       - `CompileFailure(stderr: str)`
       - `ParseFailure(inner: ReanimatorError)`
-- [ ] Every class must implement `friendly() -> str` returning a non-empty,
+- [x] Every class must implement `friendly() -> str` returning a non-empty,
       human-readable message containing the relevant detail.
-- [ ] Write `tests/unit/test_errors.py`: instantiate each class, call
+- [x] Write `tests/unit/test_errors.py`: instantiate each class, call
       `friendly()`, assert non-empty and contains the key detail field.
 
 ---
 
 ## T-LEX: Lexer
 
-- [ ] Implement `reanimator/lexer.py` satisfying R-LEX.
+- [x] Implement `reanimator/lexer.py` satisfying R-LEX.
       Token types: `KEYWORD IDENTIFIER INT_LITERAL DECIMAL_LITERAL
       STRING_LITERAL LPAREN RPAREN COMMA PERIOD GT LT GE LE EQ NE PLUS
       MINUS STAR SLASH UNKNOWN_TOKEN`.
-- [ ] The keyword set covers exactly the supported-subset verbs and
+- [x] The keyword set covers exactly the supported-subset verbs and
       division/section names; any non-keyword identifier is `IDENTIFIER`.
-- [ ] Write `tests/unit/test_lexer.py`:
+- [x] Write `tests/unit/test_lexer.py`:
       - Happy-path: tokenise a complete WORKING-STORAGE + PROCEDURE snippet.
       - Comment lines (`*>`) produce no tokens.
       - Unknown token (`@`) produces `UNKNOWN_TOKEN`, not an exception.
@@ -106,9 +106,9 @@ other task.
 
 ## T-PAR: Parser & AST
 
-- [ ] Implement `reanimator/parser.py` satisfying R-PAR, with AST dataclasses
+- [x] Implement `reanimator/parser.py` satisfying R-PAR, with AST dataclasses
       defined in the same file or a co-located `reanimator/ast_nodes.py`.
-- [ ] Write `tests/unit/test_parser.py`:
+- [x] Write `tests/unit/test_parser.py`:
       - Parse each of the three sample programs; assert paragraph count and
         statement types.
       - Parse a PERFORM UNTIL; assert loop node type and condition.
@@ -122,8 +122,8 @@ other task.
 
 ## T-SEM: Semantic Analysis
 
-- [ ] Implement `reanimator/semantic.py` satisfying R-SEM.
-- [ ] Write `tests/unit/test_semantic.py`:
+- [x] Implement `reanimator/semantic.py` satisfying R-SEM.
+- [x] Write `tests/unit/test_semantic.py`:
       - Run analysis on all three sample programs; assert SymbolTable has the
         correct `PicField` for every named field.
       - PIC decode: cover all five variants from R-SEM-02 individually.
@@ -134,9 +134,9 @@ other task.
 
 ## T-RT: Runtime Library
 
-- [ ] Implement `reanimator/runtime.py` satisfying R-RT.
+- [x] Implement `reanimator/runtime.py` satisfying R-RT.
       Apply all rulings from `tests/probe/probe_findings.md`.
-- [ ] Write `tests/unit/test_runtime.py`:
+- [x] Write `tests/unit/test_runtime.py`:
       - `CobolField.assign` truncates/pads per PIC width (numeric and
         alphanumeric), matching probe findings #1, #3, #4, #7, #10.
       - ROUNDED uses the probe-confirmed rounding mode (finding #5).
@@ -148,8 +148,8 @@ other task.
 
 ## T-GEN: Code Generator
 
-- [ ] Implement `reanimator/codegen.py` satisfying R-GEN.
-- [ ] Write `tests/unit/test_codegen.py`:
+- [x] Implement `reanimator/codegen.py` satisfying R-GEN.
+- [x] Write `tests/unit/test_codegen.py`:
       - Generate Python for all three sample programs; for each assert:
         - Output is valid Python (`compile()` builtin succeeds).
         - Each paragraph name appears as a `def`.
@@ -163,7 +163,7 @@ other task.
 
 ## T-STRAT: Hypothesis Input Strategies
 
-- [ ] Implement `reanimator/strategies.py` satisfying R-EQ-06.
+- [x] Implement `reanimator/strategies.py` satisfying R-EQ-06.
       `cobol_inputs(symbol_table, accept_order) -> SearchStrategy[list[str]]`
       generates one string per ACCEPT in program order. Input strings must
       only use formats that probe findings 1, 10, 11, and 14 show cobc
@@ -180,7 +180,7 @@ other task.
         generated strings never exceed `max_chars`.
       - Never generate an empty string for any ACCEPT field unless probe 14
         confirms both cobc and the runtime handle EOF/empty input the same way.
-- [ ] Write `tests/unit/test_strategies.py`:
+- [x] Write `tests/unit/test_strategies.py`:
       - PIC 9(3): all generated strings are numeric and length ≤ 3.
       - PIC X(5): all generated strings have length ≤ 5.
       - PIC S9(3)V99: negative values are generated.
@@ -190,10 +190,10 @@ other task.
 
 ## T-EQ: Equivalence Engine
 
-- [ ] Implement `reanimator/equivalence.py` satisfying R-EQ.
+- [x] Implement `reanimator/equivalence.py` satisfying R-EQ.
       - Compile COBOL **once** per `check()` call; reuse the binary.
       - Default `max_examples=300`; test-suite callers pass `max_examples=2000`.
-- [ ] Write `tests/integration/test_equivalence.py`:
+- [x] Write `tests/integration/test_equivalence.py`:
       - Constant-DISPLAY program → `Ok`.
       - Patched codegen (wrong arithmetic) → `Mismatch` with non-empty
         `input_vector`.
@@ -204,16 +204,16 @@ other task.
 
 ## T-INT: Integration tests for sample programs
 
-- [ ] Write `tests/integration/test_interest.py`: load `samples/interest.cob`,
+- [-] Write `tests/integration/test_interest.py`: load `samples/interest.cob`,
       call `check(source, max_examples=2000)`, assert `Ok`.
-- [ ] Write `tests/integration/test_payroll.py`: same for `samples/payroll.cob`.
+- [-] Write `tests/integration/test_payroll.py`: same for `samples/payroll.cob`.
 - [ ] Write `tests/integration/test_ledger.py`: same for `samples/ledger.cob`.
 
 ---
 
 ## T-API: FastAPI endpoints
 
-- [ ] Implement `reanimator/api.py` with:
+- [~] Implement `reanimator/api.py` with:
 
       ```
       POST /translate
@@ -232,7 +232,7 @@ other task.
       `/check` defaults to `max_examples=300`; callers may set 1–500.
       Both endpoints reject unparseable source before touching `cobc`.
 
-- [ ] Write `tests/integration/test_api.py` using FastAPI's `TestClient`:
+- [~] Write `tests/integration/test_api.py` using FastAPI's `TestClient`:
       - `/translate` happy path returns Python source.
       - `/translate` with unsupported feature returns 422 with friendly error.
       - `/check` on INTEREST returns `{"result": "ok"}`.

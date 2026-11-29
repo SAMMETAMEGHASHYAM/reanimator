@@ -753,3 +753,161 @@ MAIN-PARA.
         else:
             print(f"    RULING : program aborted (exit {rc}); X={result!r}")
         assert isinstance(rc, int), f"Case {case_label}: unexpected non-int exit code"
+
+# ---------------------------------------------------------------------------
+# Probe 17: Numeric ACCEPT — first-N-characters hypothesis
+# ---------------------------------------------------------------------------
+
+def test_probe_17_numeric_accept_first_n_chars():
+    """
+    Hypothesis: ACCEPT for a numeric field copies only the first N characters
+    of the raw input line (N = the field's character-storage size, i.e.
+    int_digits + frac_digits for V-fields, or int_digits for plain integer
+    fields), then converts that N-character substring to a number.
+
+    If true this would unify the truncation behaviour seen in probes 1, 11,
+    and 15 under a single rule.
+
+    Cases and predicted N-char prefix:
+      PIC 9(3)V99  storage size = 5 chars (3 int + 2 frac, no dot in storage)
+      PIC 9(5)     storage size = 5 chars
+      PIC S9(3)    storage size = 4 chars (1 sign + 3 digits)
+
+    Case  PIC          input        N   first-N    predicted stored
+    A     9(3)V99      "12345"      5   "12345"    -> 123.45
+    B     9(3)V99      "1234567"    5   "12345"    -> 123.45  (rest discarded)
+    C     9(3)V99      "12.567"     5   "12.56"    -> 012.56  (dot counts as 1 char)
+    D     9(5)         "99999"      5   "99999"    -> 99999
+    E     9(5)         "123456"     5   "12345"    -> 12345   (6th digit discarded)
+    F     9(5)         "5"          5   "5"        -> 00005   (right-align/zero-pad)
+    G     S9(3)        "-12"        4   "-12"      -> -012
+    H     S9(3)        "-1234"      4   "-123"     (sign + first 3 digits)
+    I     S9(3)        "+12"        4   "+12"      -> +012
+
+    After running, the function prints whether the first-N-chars hypothesis
+    correctly predicts every result, and states the exact algorithm for the
+    runtime accept().
+    """
+    # (label, pic, storage_n, input_str, predicted_stored)
+    # predicted_stored is what first-N-chars hypothesis says cobc should display;
+    # None means "unclear / derive from result"
+    cases = [
+        ("A", "9(3)V99", 5, "12345",   "123.45"),
+        ("B", "9(3)V99", 5, "1234567", "123.45"),
+        ("C", "9(3)V99", 5, "12.567",  "012.56"),
+        ("D", "9(5)",    5, "99999",   "99999"),
+        ("E", "9(5)",    5, "123456",  "12345"),
+        ("F", "9(5)",    5, "5",       "00005"),
+        ("G", "S9(3)",   4, "-12",     "-012"),
+        ("H", "S9(3)",   4, "-1234",   "-012"),
+        ("I", "S9(3)",   4, "+12",     "+012"),
+    ]
+
+    print(f"\n[PROBE 17] First-N-characters hypothesis for numeric ACCEPT:")
+    print(f"  (N = storage size: int_digits + frac_digits for V-fields, "
+          f"sign_char + int_digits for S-fields)")
+
+    results = {}
+    for label, pic, n, input_str, predicted in cases:
+        src = f"""\
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PROBE17{label}.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 FIELD1 PIC {pic}.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT FIELD1
+    DISPLAY FIELD1
+    STOP RUN.
+"""
+        stdout, stderr, rc = _compile_and_run(src, stdin=input_str + "\n")
+        observed = stdout.strip()
+        match = (observed == predicted)
+        results[label] = {
+            "pic": pic, "n": n, "input": input_str,
+            "predicted": predicted, "observed": observed,
+            "rc": rc, "match": match,
+        }
+        print(f"  Case {label}: PIC {pic}, N={n}, input={input_str!r}")
+        print(f"    predicted : {predicted!r}")
+        print(f"    observed  : {observed!r}  exit={rc}  {'✓ MATCH' if match else '✗ MISMATCH'}")
+        assert isinstance(rc, int), f"Case {label}: unexpected non-int exit code"
+
+    # Evaluate hypothesis: does first-N-chars predict every result?
+    all_match = all(r["match"] for r in results.values())
+    mismatches = [lbl for lbl, r in results.items() if not r["match"]]
+
+    print(f"\n  HYPOTHESIS VERDICT:")
+    if all_match:
+        print(f"  ✓ CONFIRMED — first-N-characters correctly predicts all {len(cases)} cases.")
+        print(f"""
+  RUNTIME accept() ALGORITHM:
+    Given input_line (stripped of trailing newline) and field PIC:
+    1. Compute N = storage_size(field):
+         - PIC 9(p)V9(q)  → N = p + q        (no dot in raw storage)
+         - PIC S9(p)      → N = 1 + p         (1 sign char + p digits)
+         - PIC S9(p)V9(q) → N = 1 + p + q
+         - PIC 9(p)       → N = p
+    2. Take prefix = input_line[:N]   (if len < N, keep all — right-align/zero-pad)
+    3. Parse prefix as a COBOL numeric string:
+         - Strip leading/trailing spaces
+         - If field is unsigned and prefix starts with '-': take abs value
+         - Parse decimal point if present; align to field's V position
+         - Convert to Python Decimal; apply high-order integer truncation and
+           right zero-pad fraction as needed
+    4. Store result in field.
+""")
+    else:
+        print(f"  ✗ NOT CONFIRMED — mismatches in cases: {', '.join(mismatches)}")
+        for lbl in mismatches:
+            r = results[lbl]
+            print(f"    Case {lbl}: input={r['input']!r}, N={r['n']}, "
+                  f"predicted={r['predicted']!r}, observed={r['observed']!r}")
+        print(f"""
+  PARTIAL / REVISED ALGORITHM (derived from probes 1, 11, 15, 17):
+
+  ACCEPT for a numeric field uses different rules depending on whether
+  the input string contains a decimal point:
+
+  CASE 1 — input has NO decimal point:
+    - Integer-only field (PIC 9(p)):
+        Take the first min(len, p) characters; right-align (zero-pad left)
+        into the p-digit integer store. Excess trailing digits are discarded
+        (left/first-N truncation, same as probe 1 / probe 15e).
+    - V-field (PIC 9(p)V9(q)):
+        Right-align the raw digit string into the INTEGER portion only
+        (high-order truncation if too long); fraction becomes 0.
+        "12345" into 9(3)V99 → integer last-3 of "12345" = "345", frac = "00"
+        → stored 345.00  (confirms probes 17a, 17b).
+    - Signed field (PIC S9(p)[V9(q)]):
+        Consume sign prefix first ('-' or '+'), then apply the integer or
+        V-field rule above to the remaining digit characters.
+
+  CASE 2 — input HAS a decimal point:
+    Parse as a true decimal value.  Align at the decimal point:
+      - Integer part: high-order truncation to p digits.
+      - Fraction part: right zero-pad (or truncate) to q digits.
+    Applies to both integer-only and V-fields (probe 11a/15c/15d/17c).
+
+  UNIFIED ALGORITHM for runtime accept(field, raw_line):
+    s = raw_line.strip()
+    if '.' in s:
+        # Case 2: decimal-aware parsing
+        value = Decimal(s)              # handles sign, dot, digits
+        store(field, value)             # align at V, high-order trunc int, zero-pad frac
+    else:
+        # Case 1: raw digit right-alignment
+        sign = ''
+        if s and s[0] in '+-':
+            sign, s = s[0], s[1:]
+        if 'V' in field.pic:
+            # V-field: right-align raw digits into integer portion only
+            int_digits = s[-field.p:] if len(s) > field.p else s
+            value = Decimal(sign + int_digits)   # fraction = 0
+        else:
+            # Integer-only field: left/first-N truncation
+            int_digits = s[:field.p]
+            value = Decimal(sign + int_digits) if int_digits else Decimal(0)
+        store(field, value)
+""")
