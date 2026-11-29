@@ -544,9 +544,9 @@ MAIN-PARA.
 
 def test_probe_12_compute_overflow():
     """
-    COMPUTE PIC 9(3) = 999 + 1.
+    COMPUTE PIC 9(3) = 999 + 1, with field pre-initialized to 5.
     Does cobc store 000 (high-order truncation / wrap) or leave the
-    field at its previous value (or abort)?
+    field at 5 (no-op on overflow), or abort?
     """
     src = """\
 IDENTIFICATION DIVISION.
@@ -556,7 +556,7 @@ WORKING-STORAGE SECTION.
 01 FIELD1 PIC 9(3).
 PROCEDURE DIVISION.
 MAIN-PARA.
-    MOVE 999 TO FIELD1
+    MOVE 5 TO FIELD1
     COMPUTE FIELD1 = 999 + 1
     DISPLAY FIELD1
     STOP RUN.
@@ -643,3 +643,113 @@ MAIN-PARA.
           f"FIELD2={lines[1] if len(lines) > 1 else '(empty/absent)'!r}")
 
     assert isinstance(rc, int)
+
+# ---------------------------------------------------------------------------
+# Probe 15: Numeric ACCEPT alignment (right-align vs left-align)
+# ---------------------------------------------------------------------------
+
+def test_probe_15_numeric_accept_alignment():
+    """
+    ACCEPT each of the following inputs into numeric fields and DISPLAY
+    the stored value. Records whether short/integer inputs are
+    right-aligned (e.g. "7" -> "007") or left-aligned (e.g. "7" -> "700").
+
+    Cases:
+      A: "7"        into PIC 9(3)
+      B: "7"        into PIC 9(3)V99
+      C: "12.5"     into PIC 9(3)
+      D: "12.5"     into PIC 9(3)V99
+      E: "1234.567" into PIC 9(3)V99   (integer overflow + fraction truncation)
+    """
+    cases = [
+        ("A", "9(3)",     "7",        "PIC 9(3) ACCEPT '7'"),
+        ("B", "9(3)V99",  "7",        "PIC 9(3)V99 ACCEPT '7'"),
+        ("C", "9(3)",     "12.5",     "PIC 9(3) ACCEPT '12.5'"),
+        ("D", "9(3)V99",  "12.5",     "PIC 9(3)V99 ACCEPT '12.5'"),
+        ("E", "9(3)V99",  "1234.567", "PIC 9(3)V99 ACCEPT '1234.567'"),
+    ]
+
+    print(f"\n[PROBE 15] Numeric ACCEPT alignment:")
+
+    for label, pic, input_str, description in cases:
+        src = f"""\
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PROBE15{label}.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 FIELD1 PIC {pic}.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT FIELD1
+    DISPLAY FIELD1
+    STOP RUN.
+"""
+        stdout, stderr, rc = _compile_and_run(src, stdin=input_str + "\n")
+        result = stdout.strip()
+        print(f"  Case {label}: {description}")
+        print(f"    stdout : {stdout!r}  stderr : {stderr!r}  exit : {rc}")
+        print(f"    stored : {result!r}")
+        assert isinstance(rc, int), f"Case {label}: unexpected non-int exit code"
+        # rc may be non-zero if cobc aborts on unusual input -- that itself is a ruling
+
+
+# ---------------------------------------------------------------------------
+# Probe 16: Divide by zero -- field pre-initialized to 77
+# ---------------------------------------------------------------------------
+
+def test_probe_16_divide_zero_initialized():
+    """
+    Initialize the target field to VALUE 77, then perform:
+      (A) DIVIDE 1 BY 0 GIVING X
+      (B) COMPUTE X = 1 / 0
+
+    Records whether X becomes 0 (cobc resets on error) or stays 77
+    (cobc leaves the field untouched), and the exit code.
+
+    This supplements Probe 6, which used the default-zero initial value
+    and could not distinguish "stored 0" from "left unchanged at 0".
+    """
+    # Case A: DIVIDE statement
+    src_divide = """\
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PROBE16A.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X PIC 9(5) VALUE 77.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DIVIDE 1 BY 0 GIVING X
+    DISPLAY X
+    STOP RUN.
+"""
+    # Case B: COMPUTE statement
+    src_compute = """\
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PROBE16B.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X PIC 9(5) VALUE 77.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    COMPUTE X = 1 / 0
+    DISPLAY X
+    STOP RUN.
+"""
+
+    print(f"\n[PROBE 16] Divide by zero -- field pre-initialized to 77:")
+
+    for case_label, src in (("A (DIVIDE)", src_divide), ("B (COMPUTE)", src_compute)):
+        stdout, stderr, rc = _compile_and_run(src)
+        result = stdout.strip()
+        print(f"  Case {case_label}:")
+        print(f"    stdout : {stdout!r}  stderr : {stderr!r}  exit : {rc}")
+        if rc == 0:
+            if result == "00077":
+                print(f"    RULING : X stayed at 77 -- cobc left the field unchanged (exit 0)")
+            elif result == "00000":
+                print(f"    RULING : X became 0 -- cobc reset the field on div/0 (exit 0)")
+            else:
+                print(f"    RULING : X={result!r} -- unexpected value (exit 0)")
+        else:
+            print(f"    RULING : program aborted (exit {rc}); X={result!r}")
+        assert isinstance(rc, int), f"Case {case_label}: unexpected non-int exit code"
