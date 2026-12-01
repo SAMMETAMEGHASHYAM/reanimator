@@ -21,6 +21,8 @@ from hypothesis import HealthCheck, given, settings
 
 from reanimator.ast_nodes import (
     Accept,
+    Compare,
+    Condition,
     IfStmt,
     Operand,
     Paragraph,
@@ -79,6 +81,24 @@ _MAX_LOOP_ITERS: int = 3
 # ---------------------------------------------------------------------------
 
 
+
+def _extract_condition_vars(condition: "Condition", result: set[str]) -> None:
+    """Add all VarRef names referenced in *condition* to *result*."""
+    from reanimator.ast_nodes import (  # local import avoids circular issues
+        AndCondition, NotCondition, OrCondition
+    )
+    if isinstance(condition, Compare):
+        if isinstance(condition.left, VarRef):
+            result.add(condition.left.name.upper())
+        if isinstance(condition.right, VarRef):
+            result.add(condition.right.name.upper())
+    elif isinstance(condition, NotCondition):
+        _extract_condition_vars(condition.inner, result)
+    elif isinstance(condition, (AndCondition, OrCondition)):
+        _extract_condition_vars(condition.left, result)
+        _extract_condition_vars(condition.right, result)
+
+
 def _collect_accepts_in_stmts(
     stmts: tuple[Statement, ...],
     para_map: dict[str, Paragraph],
@@ -125,6 +145,10 @@ def _collect_accepts_in_stmts(
                 result.extend(body_accepts)
 
         elif isinstance(stmt, PerformUntil):
+            # Extract all VarRefs from the UNTIL condition.
+            # These are candidates for the loop-limit variable (e.g. TXN-COUNT).
+            # Capping them to 1.._MAX_LOOP_ITERS prevents stdin exhaustion.
+            _extract_condition_vars(stmt.condition, loop_vars)
             # Expand the body _MAX_LOOP_ITERS times.
             body_accepts2: list[str] = []
             body_loop_vars2: set[str] = set()
@@ -273,6 +297,7 @@ def check(source: str, *, max_examples: int = 300) -> CheckResult:
                 input=stdin_str,
                 capture_output=True,
                 text=True,
+                timeout=10,
             ).stdout
 
             py_out = subprocess.run(
@@ -281,6 +306,7 @@ def check(source: str, *, max_examples: int = 300) -> CheckResult:
                 capture_output=True,
                 text=True,
                 env={**os.environ, "PYTHONPATH": project_root},
+                timeout=10,
             ).stdout
 
             if cobc_out != py_out:
