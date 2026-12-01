@@ -1,0 +1,181 @@
+"""Reanimator FastAPI application (T-API).
+
+Endpoints
+---------
+POST /translate
+    body:  { "source": "<cobol>" }
+    200:   { "python": "<generated python>" }
+    422:   { "error": "<friendly message>" }
+
+POST /check
+    body:  { "source": "<cobol>", "max_examples": 300 }
+    200:   { "result": "ok" }
+     or    { "result": "mismatch", "inputs": [...],
+             "cobc_stdout": "...", "python_stdout": "..." }
+    422:   { "error": "<friendly message>" }
+
+Both endpoints parse and analyse the source before touching cobc, so
+unparseable COBOL never reaches the compiler.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from reanimator.codegen import generate
+from reanimator.errors import (
+    CompileFailure,
+    EquivalenceError,
+    LexError,
+    ParseError,
+    ParseFailure,
+    ReanimatorError,
+    SemanticError,
+    UnsupportedFeatureError,
+)
+from reanimator.equivalence import Mismatch, Ok, check
+from reanimator.lexer import tokenize
+from reanimator.parser import parse
+from reanimator.semantic import analyse
+
+app = FastAPI(
+    title="Reanimator",
+    description="COBOL → Python translator and equivalence prover.",
+    version="0.1.0",
+)
+
+# ---------------------------------------------------------------------------
+# Request / response models
+# ---------------------------------------------------------------------------
+
+_MAX_EXAMPLES_LIMIT = 500
+
+
+class TranslateRequest(BaseModel):
+    source: str = Field(..., description="COBOL source text to translate.")
+
+
+class TranslateResponse(BaseModel):
+    python: str = Field(..., description="Generated Python source.")
+
+
+class CheckRequest(BaseModel):
+    source: str = Field(..., description="COBOL source text to check.")
+    max_examples: Annotated[int, Field(ge=1, le=_MAX_EXAMPLES_LIMIT)] = Field(
+        300, description="Hypothesis example count (1–500)."
+    )
+
+
+class CheckOkResponse(BaseModel):
+    result: str = "ok"
+
+
+class CheckMismatchResponse(BaseModel):
+    result: str = "mismatch"
+    inputs: list[str]
+    cobc_stdout: str
+    python_stdout: str
+
+
+class ErrorResponse(BaseModel):
+    error: str
+
+
+# ---------------------------------------------------------------------------
+# Shared helper: parse + analyse, raise HTTPException on failure
+# ---------------------------------------------------------------------------
+
+def _gate(source: str) -> tuple:
+    """Run lex → parse → analyse.
+
+    Returns (ast, symbols) on success.
+    Raises ParseFailure (which the endpoint catches and turns into a 422).
+    """
+    try:
+        tokens = tokenize(source)
+        ast = parse(tokens)
+        symbols = analyse(ast)
+    except (LexError, ParseError, UnsupportedFeatureError, SemanticError) as exc:
+        raise ParseFailure(inner=exc)
+    return ast, symbols
+
+
+# ---------------------------------------------------------------------------
+# POST /translate
+# ---------------------------------------------------------------------------
+
+@app.post(
+    "/translate",
+    response_model=TranslateResponse,
+    responses={422: {"model": ErrorResponse}},
+)
+async def translate(req: TranslateRequest):
+    """Translate COBOL source to Python.
+
+    Returns 422 with a friendly error message if the source cannot be parsed
+    or uses unsupported features.
+    """
+    from fastapi import Response
+    from fastapi.responses import JSONResponse
+
+    try:
+        ast, symbols = _gate(req.source)
+    except ParseFailure as exc:
+        return JSONResponse(
+            status_code=422,
+            content={"error": exc.friendly()},
+        )
+
+    python_src = generate(ast, symbols)
+    return TranslateResponse(python=python_src)
+
+
+# ---------------------------------------------------------------------------
+# POST /check
+# ---------------------------------------------------------------------------
+
+@app.post(
+    "/check",
+    responses={
+        200: {"model": CheckOkResponse},
+        422: {"model": ErrorResponse},
+    },
+)
+async def check_equivalence(req: CheckRequest):
+    """Check equivalence between COBOL and its generated Python translation.
+
+    Returns ``{"result": "ok"}`` when all Hypothesis examples pass, or
+    ``{"result": "mismatch", ...}`` with the shrunk counterexample.
+
+    Returns 422 if the source cannot be parsed or compiled.
+    """
+    from fastapi.responses import JSONResponse
+
+    try:
+        result = check(req.source, max_examples=req.max_examples)
+    except ParseFailure as exc:
+        return JSONResponse(
+            status_code=422,
+            content={"error": exc.friendly()},
+        )
+    except CompileFailure as exc:
+        return JSONResponse(
+            status_code=422,
+            content={"error": exc.friendly()},
+        )
+
+    if isinstance(result, Ok):
+        return JSONResponse(content={"result": "ok"})
+
+    assert isinstance(result, Mismatch)
+    return JSONResponse(
+        content={
+            "result": "mismatch",
+            "inputs": result.input_vector,
+            "cobc_stdout": result.cobc_stdout,
+            "python_stdout": result.python_stdout,
+        }
+    )
