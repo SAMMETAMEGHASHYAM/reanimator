@@ -1,0 +1,28 @@
+# Reanimator docker-compose.yml
+# Usage:
+#   docker compose up --build          # build & start
+#   docker compose up --build -d       # detached
+#   docker compose down                # stop & remove containers
+#   docker compose logs -f             # follow logs
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: reanimator-api:latest
+    container_name: reanimator-api
+    ports:
+      # Only expose the API port — nothing else.
+      - "8000:8000"
+    environment:
+      # No secrets required at runtime; leave PYTHONUNBUFFERED set here
+      # as a belt-and-suspenders measure.
+      PYTHONUNBUFFERED: "1"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

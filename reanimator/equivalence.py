@@ -286,6 +286,7 @@ def check(source: str, *, max_examples: int = 300) -> CheckResult:
             max_examples=max_examples,
             suppress_health_check=[HealthCheck.too_slow],
             deadline=None,
+            database=None,   # no on-disk DB; server processes don't need it
         )
         def _run(input_vector: list[str]) -> None:
             nonlocal mismatch_result

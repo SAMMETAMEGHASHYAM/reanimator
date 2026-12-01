@@ -216,3 +216,17 @@ class TestCheckWithCobc:
         assert "inputs" in body
         assert "cobc_stdout" in body
         assert "python_stdout" in body
+
+
+# ---------------------------------------------------------------------------
+# GET /healthz
+# ---------------------------------------------------------------------------
+
+class TestHealthz:
+    def test_returns_200(self):
+        resp = client.get("/healthz")
+        assert resp.status_code == 200
+
+    def test_returns_ok_body(self):
+        resp = client.get("/healthz")
+        assert resp.json() == {"status": "ok"}

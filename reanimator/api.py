@@ -36,7 +36,7 @@ from reanimator.errors import (
     SemanticError,
     UnsupportedFeatureError,
 )
-from reanimator.equivalence import Mismatch, Ok, check
+from reanimator.equivalence import CheckResult, Mismatch, Ok, check
 from reanimator.lexer import tokenize
 from reanimator.parser import parse
 from reanimator.semantic import analyse
@@ -103,6 +103,17 @@ def _gate(source: str) -> tuple:
     return ast, symbols
 
 
+
+# ---------------------------------------------------------------------------
+# GET /healthz — lightweight liveness probe (no cobc invoked)
+# ---------------------------------------------------------------------------
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    """Liveness probe used by Docker HEALTHCHECK and load balancers."""
+    return {"status": "ok"}
+
+
 # ---------------------------------------------------------------------------
 # POST /translate
 # ---------------------------------------------------------------------------
@@ -151,11 +162,20 @@ async def check_equivalence(req: CheckRequest):
     ``{"result": "mismatch", ...}`` with the shrunk counterexample.
 
     Returns 422 if the source cannot be parsed or compiled.
+
+    ``check()`` uses Hypothesis internally, which must run in a plain OS
+    thread (not inside the asyncio event loop).  We offload it via
+    ``asyncio.to_thread`` so the event loop stays free and Hypothesis's
+    internal state machinery is satisfied.
     """
+    import asyncio
     from fastapi.responses import JSONResponse
 
+    def _run_check() -> CheckResult:
+        return check(req.source, max_examples=req.max_examples)
+
     try:
-        result = check(req.source, max_examples=req.max_examples)
+        result = await asyncio.to_thread(_run_check)
     except ParseFailure as exc:
         return JSONResponse(
             status_code=422,
