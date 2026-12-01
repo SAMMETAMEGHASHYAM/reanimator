@@ -346,3 +346,11 @@ def accept(field: CobolField, raw: str) -> None:
         dec = abs(dec)
 
     field.assign(dec)
+
+
+def read_line() -> str:
+    """Read one stdin line; at end of input return "" like GnuCOBOL's ACCEPT."""
+    try:
+        return input()
+    except EOFError:
+        return ""

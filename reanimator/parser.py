@@ -46,6 +46,7 @@ from reanimator.ast_nodes import (
     StrLit,
     Subtract,
     SubtractGiving,
+    UnaryMinus,
     VarRef,
 )
 from reanimator.errors import ParseError, UnsupportedFeatureError
