@@ -14,6 +14,7 @@ services:
     healthCheckPath: /healthz
     
     # Environment variables
+    # Render automatically provides PORT env var - Dockerfile CMD uses it
     envVars:
       - key: PYTHONUNBUFFERED
         value: "1"
@@ -21,13 +22,6 @@ services:
         value: "1"
       - key: TMPDIR
         value: /tmp
-      
-    # Build command is handled by Dockerfile
-    # The Docker build includes both backend and frontend
-    
-    # Port (Render will auto-detect from EXPOSE in Dockerfile)
-    # We explicitly set it for clarity
-    # Note: Render provides PORT env var, but our Dockerfile uses 8000
     
     # Auto-deploy on push to main
     autoDeploy: true
