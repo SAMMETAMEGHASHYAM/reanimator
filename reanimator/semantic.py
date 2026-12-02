@@ -74,8 +74,9 @@ _REPEAT_PATTERN = re.compile(r"([9X])\((\d+)\)|([9X]+)")
 def _expand_pic(raw: str) -> str:
     """Expand shorthand PIC notation to a normalised form.
 
-    ``99V9``  → ``999V9``  (all consecutive 9s/Xs expanded)
+    ``99V9``  → ``999V9``  (all consecutive 9s/Xs/As expanded)
     ``9(3)``  → ``999``
+    ``A(5)``  → ``AAAAA``
     ``X``     → ``X``      (already normalised)
     Returns the expanded string ready for digit counting.
     """
@@ -84,7 +85,7 @@ def _expand_pic(raw: str) -> str:
     upper = raw.upper()
     while i < len(upper):
         ch = upper[i]
-        if ch in ("9", "X"):
+        if ch in ("9", "X", "A"):  # Support A (alphabetic) in addition to X (alphanumeric) and 9 (numeric)
             # Look ahead for parenthesised repeat count
             if i + 1 < len(upper) and upper[i + 1] == "(":
                 close = upper.index(")", i + 2)
@@ -111,12 +112,13 @@ def decode_pic(pic_str: str) -> PicField:
     - ``S9(n)``         → numeric, n digits, 0 decimals, signed
     - ``9(n)V9(m)``     → numeric, n+m digits, m decimals, unsigned
     - ``S9(n)V9(m)``    → numeric, n+m digits, m decimals, signed
+    - ``A(n)``          → alphanumeric (alphabetic), n chars
     - ``X(n)``          → alphanumeric, n chars
-    - Shorthand forms: ``99``, ``99V9``, ``X``
+    - Shorthand forms: ``99``, ``99V9``, ``A``, ``X``
     """
     stripped = pic_str.strip().upper()
 
-    # Determine sign
+    # Determine sign (only valid for numeric)
     signed = stripped.startswith("S")
     if signed:
         stripped = stripped[1:]
@@ -124,15 +126,16 @@ def decode_pic(pic_str: str) -> PicField:
     # Expand to normalised form (all repeat counts resolved)
     expanded = _expand_pic(stripped)
 
-    # Alphanumeric check: if the expanded form contains X, it's alphanumeric
-    if "X" in expanded:
-        x_count = expanded.count("X")
+    # Alphanumeric check: if the expanded form contains X or A, it's alphanumeric
+    # (In COBOL, A is alphabetic and X is alphanumeric, but Python treats both as strings)
+    if "X" in expanded or "A" in expanded:
+        char_count = expanded.count("X") + expanded.count("A")
         return PicField(
             category="alphanumeric",
             digits=0,
             decimals=0,
             signed=False,
-            max_chars=x_count,
+            max_chars=char_count,
         )
 
     # Numeric: split on V (implied decimal point)
