@@ -79,6 +79,13 @@ export default function EditorPage({ initialSource, onSelectSample }: Props) {
     setTimeout(() => setCopied(false), 1800)
   }
 
+  // Estimate verification time based on examples
+  const getEstimatedTime = () => {
+    if (maxExamples <= 50) return '5-10 seconds'
+    if (maxExamples <= 100) return '10-20 seconds'
+    if (maxExamples <= 200) return '20-40 seconds'
+    return '1-2 minutes'
+  }
 
   return (
     <div className="editor-page">
@@ -163,13 +170,21 @@ export default function EditorPage({ initialSource, onSelectSample }: Props) {
           {loading ? (
             <div className="empty-state">
               <span className="spinner" style={{ width: 28, height: 28, borderWidth: 3 }} />
-              <span style={{ marginTop: 12 }}>
+              <span style={{ marginTop: 12, fontWeight: 500 }}>
                 {mode === 'check' ? `Running ${maxExamples} Hypothesis examples…` : 'Translating…'}
               </span>
               {mode === 'check' && (
-                <div style={{ width: 200, marginTop: 12 }}>
-                  <div className="progress-bar-wrap"><div className="progress-bar-fill" style={{ width: '100%' }} /></div>
-                </div>
+                <>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 8 }}>
+                    Estimated time: {getEstimatedTime()}
+                  </span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4, fontStyle: 'italic' }}>
+                    First request may take 30-60s (cold start)
+                  </span>
+                  <div style={{ width: 200, marginTop: 16 }}>
+                    <div className="progress-bar-wrap"><div className="progress-bar-fill" style={{ width: '100%' }} /></div>
+                  </div>
+                </>
               )}
             </div>
           ) : mode === 'translate' ? (

@@ -66,4 +66,4 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
 
 # Start command using PORT environment variable (Render provides this)
 # Using shell form to allow environment variable expansion
-CMD sh -c "uvicorn reanimator.api:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --timeout-keep-alive 30"
+CMD sh -c "uvicorn reanimator.api:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --timeout-keep-alive 300"
