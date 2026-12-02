@@ -11,7 +11,7 @@ other task.
 - [x] Write `tests/probe/test_cobc_probe.py` — a standalone pytest module
       (no Hypothesis) that compiles and runs small, targeted COBOL programs
       with `cobc -free` and records observed output.
-- [~] Cover the following questions, one test function per question:
+- [x] Cover the following questions, one test function per question:
       1. **Numeric ACCEPT width** — PIC 9(3) ACCEPTs "12345": truncate to
          123 (left), 345 (right), or error?
       2. **Numeric DISPLAY format** — DISPLAY of PIC 9(5)V99 field value 42.7:
@@ -59,10 +59,10 @@ other task.
       14. **ACCEPT at end of stdin** — program issues more ACCEPTs than there
           are lines of input: does cobc block, store a blank/zero, or abort
           with a non-zero exit code?
-- [~] Write `tests/probe/probe_findings.md` after running the probes.
+- [x] Write `tests/probe/probe_findings.md` after running the probes.
       Format: a table with columns
       `Question | Input | Candidates | Observed cobc output | Ruling for runtime`.
-- [~] The probe suite must pass with `pytest tests/probe/ -v` on any machine
+- [x] The probe suite must pass with `pytest tests/probe/ -v` on any machine
       where `cobc` is installed.
 
 **Stop here and wait for review before starting any other task.**
@@ -204,16 +204,16 @@ other task.
 
 ## T-INT: Integration tests for sample programs
 
-- [-] Write `tests/integration/test_interest.py`: load `samples/interest.cob`,
+- [x] Write `tests/integration/test_interest.py`: load `samples/interest.cob`,
       call `check(source, max_examples=2000)`, assert `Ok`.
-- [-] Write `tests/integration/test_payroll.py`: same for `samples/payroll.cob`.
-- [ ] Write `tests/integration/test_ledger.py`: same for `samples/ledger.cob`.
+- [x] Write `tests/integration/test_payroll.py`: same for `samples/payroll.cob`.
+- [x] Write `tests/integration/test_ledger.py`: same for `samples/ledger.cob`.
 
 ---
 
 ## T-API: FastAPI endpoints
 
-- [~] Implement `reanimator/api.py` with:
+- [x] Implement `reanimator/api.py` with:
 
       ```
       POST /translate
@@ -232,7 +232,7 @@ other task.
       `/check` defaults to `max_examples=300`; callers may set 1–500.
       Both endpoints reject unparseable source before touching `cobc`.
 
-- [~] Write `tests/integration/test_api.py` using FastAPI's `TestClient`:
+- [ ] Write `tests/integration/test_api.py` using FastAPI's `TestClient`:
       - `/translate` happy path returns Python source.
       - `/translate` with unsupported feature returns 422 with friendly error.
       - `/check` on INTEREST returns `{"result": "ok"}`.

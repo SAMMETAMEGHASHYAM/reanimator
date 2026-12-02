@@ -1,0 +1,36 @@
+# Render deployment configuration for Reanimator
+# https://render.com/docs/yaml-spec
+
+services:
+  # Web Service — serves both API and static frontend
+  - type: web
+    name: reanimator
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    
+    # Health check endpoint
+    healthCheckPath: /healthz
+    
+    # Environment variables
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"
+      - key: TMPDIR
+        value: /tmp
+      
+    # Build command is handled by Dockerfile
+    # The Docker build includes both backend and frontend
+    
+    # Port (Render will auto-detect from EXPOSE in Dockerfile)
+    # We explicitly set it for clarity
+    # Note: Render provides PORT env var, but our Dockerfile uses 8000
+    
+    # Auto-deploy on push to main
+    autoDeploy: true
+    
+    # Region
+    region: oregon

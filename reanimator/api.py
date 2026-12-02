@@ -23,6 +23,8 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from reanimator.codegen import generate
@@ -45,6 +47,27 @@ app = FastAPI(
     title="Reanimator",
     description="COBOL → Python translator and equivalence prover.",
     version="0.1.0",
+)
+
+# CORS — allow the React dev server and any configured FRONTEND_ORIGIN.
+# In production the frontend is served from the same origin, but Render
+# may put them on different subdomains.
+import os as _os
+_allowed_origins = [
+    "http://localhost:5173",   # Vite dev server
+    "http://localhost:3000",   # alternative dev
+    "http://localhost:4173",   # vite preview
+]
+_frontend_origin = _os.environ.get("FRONTEND_ORIGIN", "")
+if _frontend_origin:
+    _allowed_origins.append(_frontend_origin)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 # ---------------------------------------------------------------------------
@@ -199,3 +222,14 @@ async def check_equivalence(req: CheckRequest):
             "python_stdout": result.python_stdout,
         }
     )
+
+# ---------------------------------------------------------------------------
+# Frontend — serve React app from /app/frontend-dist if it exists
+# ---------------------------------------------------------------------------
+import os
+from pathlib import Path
+
+_frontend_dist = Path("/app/frontend-dist")
+if _frontend_dist.exists():
+    # Serve the built frontend from / (root)
+    app.mount("/", StaticFiles(directory=str(_frontend_dist), html=True), name="frontend")
