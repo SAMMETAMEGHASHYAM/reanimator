@@ -1,9 +1,110 @@
+# Python
 __pycache__/
-*.pyc
-.pytest_cache/
-.hypothesis/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
 venv/
 .venv/
-node_modules/
+ENV/
+env/
+.env
+
+# Testing
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+*.cover
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
+
+# Node.js (frontend)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+frontend/dist/
+frontend/build/
+
+# Logs
 *.log
+logs/
+
+# Docker
+*.pid
+*.seed
+*.pid.lock
+
+# OS
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.#*
+
+# Profiling
+*.prof
+*.pstats
+profile_*.txt
+
+# Compiled COBOL binaries (from testing)
+*.exe
+*.out
+a.out
+
+# IDE-specific
+.vscode/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# Documentation builds
+docs/_build/
+site/
+
+# Environment variables
+.env.local
+.env.*.local
+
+# Build artifacts
+*.whl
