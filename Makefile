@@ -1,10 +1,13 @@
 .PHONY: help install test test-fast test-slow test-api lint format clean docker-build docker-run profile
 
+PYTHON := python3
+PROJECT_ROOT := $(shell pwd)
+
 help:  ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 install:  ## Install dependencies
-	pip install -e ".[dev]"
+	pip install -r requirements.txt
 
 test:  ## Run all tests (WARNING: slow Hypothesis tests)
 	pytest -v
@@ -25,14 +28,14 @@ test-api:  ## Run API integration tests
 
 test-samples:  ## Test all sample COBOL programs
 	@echo "Testing HELLO-WORLD..."
-	@python -m reanimator samples/HELLO-WORLD.cob > /tmp/hello.py
-	@python /tmp/hello.py | grep -q "HELLO, WORLD!" && echo "✅ HELLO-WORLD passed"
+	@$(PYTHON) -m reanimator samples/HELLO-WORLD.cob > /tmp/hello.py
+	@cd /tmp && PYTHONPATH=$(PROJECT_ROOT) $(PYTHON) hello.py | grep -q "HELLO, WORLD!" && echo "✅ HELLO-WORLD passed"
 	@echo "Testing interest..."
-	@python -m reanimator samples/interest.cob > /dev/null && echo "✅ interest passed"
+	@$(PYTHON) -m reanimator samples/interest.cob > /dev/null && echo "✅ interest passed"
 	@echo "Testing payroll..."
-	@python -m reanimator samples/payroll.cob > /dev/null && echo "✅ payroll passed"
+	@$(PYTHON) -m reanimator samples/payroll.cob > /dev/null && echo "✅ payroll passed"
 	@echo "Testing ledger..."
-	@python -m reanimator samples/ledger.cob > /dev/null && echo "✅ ledger passed"
+	@$(PYTHON) -m reanimator samples/ledger.cob > /dev/null && echo "✅ ledger passed"
 
 lint:  ## Run linters (mypy, black, isort)
 	mypy reanimator tests --strict --no-error-summary || true
@@ -57,7 +60,7 @@ docker-run:  ## Run Docker container
 	docker run -p 8000:8000 reanimator:latest
 
 profile:  ## Profile test suite performance
-	python scripts/optimize_tests.py
+	$(PYTHON) scripts/optimize_tests.py
 
 dev-server:  ## Run development API server
 	uvicorn reanimator.api:app --reload --host 0.0.0.0 --port 8000
