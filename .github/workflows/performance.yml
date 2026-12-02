@@ -1,0 +1,51 @@
+name: Performance Monitoring
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gnucobol time
+        python -m pip install --upgrade pip
+        pip install -e ".[dev]"
+    
+    - name: Benchmark translation speed
+      run: |
+        echo "=== Translation Performance ==="
+        for sample in samples/*.cob; do
+          echo "Testing: $(basename $sample)"
+          /usr/bin/time -f "Time: %E seconds, Memory: %M KB" \
+            python -m reanimator "$sample" > /dev/null
+        done
+    
+    - name: Benchmark test suite
+      run: |
+        echo "=== Test Suite Performance ==="
+        /usr/bin/time -f "Total time: %E" \
+          pytest tests/unit/test_lexer.py \
+                 tests/unit/test_parser.py \
+                 tests/unit/test_semantic.py \
+                 tests/unit/test_errors.py \
+                 --quiet
+    
+    - name: Production endpoint latency
+      run: |
+        echo "=== Production Latency ==="
+        for i in {1..5}; do
+          time curl -s -o /dev/null https://reanimator-x95m.onrender.com/healthz
+        done

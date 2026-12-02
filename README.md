@@ -1,5 +1,19 @@
 # REANIMATOR
 
+[![CI Pipeline](https://github.com/SAMMETAMEGHASHYAM/reanimator/actions/workflows/ci.yml/badge.svg)](https://github.com/SAMMETAMEGHASHYAM/reanimator/actions/workflows/ci.yml)
+[![Deploy](https://github.com/SAMMETAMEGHASHYAM/reanimator/actions/workflows/deploy.yml/badge.svg)](https://github.com/SAMMETAMEGHASHYAM/reanimator/actions/workflows/deploy.yml)
+[![Production](https://img.shields.io/badge/production-live-brightgreen)](https://reanimator-x95m.onrender.com)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**COBOL to Python Translator with Automated Equivalence Verification**
+
+Reanimator translates a defined subset of COBOL into readable, maintainable Python code and proves equivalence by running both implementations against thousands of property-based test inputs, using GnuCOBOL (`cobc`) as the ground truth reference.
+
+🌐 **[Try it live](https://reanimator-x95m.onrender.com)** | 📊 **[Audit Report](MASTER_AUDIT_REPORT.md)** | 🚀 **Production Ready**
+
+---
+
 **COBOL to Python Translator with Automated Equivalence Verification**
 
 Reanimator translates a defined subset of COBOL into readable, maintainable Python code and proves equivalence by running both implementations against thousands of property-based test inputs, using GnuCOBOL (`cobc`) as the ground truth reference.

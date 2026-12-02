@@ -1,0 +1,60 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Trigger Render deployment
+      run: |
+        echo "✅ Render auto-deploy triggered by push to main"
+        echo "🚀 Deployment URL: https://reanimator-x95m.onrender.com"
+    
+    - name: Wait for deployment
+      run: |
+        echo "⏳ Waiting 60 seconds for Render to deploy..."
+        sleep 60
+    
+    - name: Verify production health
+      run: |
+        response=$(curl -s -o /dev/null -w "%{http_code}" https://reanimator-x95m.onrender.com/healthz)
+        if [ "$response" = "200" ]; then
+          echo "✅ Production health check passed"
+        else
+          echo "❌ Production health check failed: HTTP $response"
+          exit 1
+        fi
+    
+    - name: Smoke test HELLO-WORLD
+      run: |
+        cat > /tmp/hello.cob << 'COBOL'
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. HELLO-WORLD.
+        PROCEDURE DIVISION.
+            DISPLAY "HELLO, WORLD!".
+            STOP RUN.
+COBOL
+        
+        response=$(curl -s -X POST https://reanimator-x95m.onrender.com/translate \
+          -H "Content-Type: application/json" \
+          -d @- << JSON
+        {
+          "cobol_code": "$(cat /tmp/hello.cob | sed 's/$/\\n/' | tr -d '\n')"
+        }
+JSON
+        )
+        
+        if echo "$response" | grep -q "python_code"; then
+          echo "✅ Production translation endpoint working"
+        else
+          echo "❌ Production translation failed"
+          echo "$response"
+          exit 1
+        fi
