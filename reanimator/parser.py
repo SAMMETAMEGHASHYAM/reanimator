@@ -204,11 +204,13 @@ def parse(tokens: list[Token]) -> Program:
 
     Raises :class:`~reanimator.errors.ParseError` on structural errors and
     :class:`~reanimator.errors.UnsupportedFeatureError` for unsupported verbs.
+    
+    DATA DIVISION is optional. If omitted, the program has no data items.
     """
     cur = _Cursor(tokens)
     ident = _parse_identification_division(cur)
     _skip_environment_division(cur)
-    data = _parse_data_division(cur)
+    data = _parse_data_division_optional(cur)
     proc = _parse_procedure_division(cur)
     return Program(ident=ident, data=data, proc=proc)
 
@@ -237,17 +239,55 @@ def _parse_identification_division(cur: _Cursor) -> IdentDivision:
 
 
 def _skip_environment_division(cur: _Cursor) -> None:
-    """Silently consume ENVIRONMENT DIVISION and everything up to DATA DIVISION."""
+    """Silently consume ENVIRONMENT DIVISION and everything up to DATA or PROCEDURE DIVISION."""
     if not cur.matches("ENVIRONMENT"):
         return
-    # Consume tokens until we see DATA (which begins DATA DIVISION)
+    # Consume tokens until we see DATA or PROCEDURE (which begins the next division)
     while not cur.eof():
-        if cur.matches("DATA"):
+        if cur.matches("DATA", "PROCEDURE"):
             break
         cur.advance()
 
 
+def _parse_data_division_optional(cur: _Cursor) -> DataDivision:
+    """Parse DATA DIVISION if present, otherwise return empty DataDivision.
+    
+    DATA DIVISION is optional. If the next token is not DATA, return an empty
+    DataDivision with no items.
+    """
+    if not cur.matches("DATA"):
+        # No DATA DIVISION present - return empty DataDivision
+        return DataDivision(items=())
+    
+    # DATA DIVISION is present
+    cur.expect("DATA")
+    cur.expect("DIVISION")
+    cur.consume_period()
+    
+    # WORKING-STORAGE SECTION is optional within DATA DIVISION
+    if not cur.matches("WORKING-STORAGE"):
+        # DATA DIVISION with no WORKING-STORAGE SECTION - return empty DataDivision
+        return DataDivision(items=())
+    
+    cur.expect("WORKING-STORAGE")
+    cur.expect("SECTION")
+    cur.consume_period()
+
+    items: list[DataItem] = []
+    while not cur.eof() and not cur.matches("PROCEDURE"):
+        item = _parse_data_item(cur)
+        if item is not None:
+            items.append(item)
+
+    return DataDivision(items=tuple(items))
+
+
 def _parse_data_division(cur: _Cursor) -> DataDivision:
+    """Parse DATA DIVISION (legacy - kept for compatibility).
+    
+    This function expects DATA DIVISION to be present and raises an error
+    if it's not. Use _parse_data_division_optional() for optional parsing.
+    """
     cur.expect("DATA")
     cur.expect("DIVISION")
     cur.consume_period()
@@ -339,15 +379,56 @@ def _parse_pic_string(cur: _Cursor) -> str:
 
 
 def _parse_procedure_division(cur: _Cursor) -> ProcDivision:
+    """Parse PROCEDURE DIVISION.
+    
+    Supports two formats:
+    1. Statements directly under PROCEDURE DIVISION (creates implicit main paragraph)
+    2. Named paragraphs (traditional COBOL format)
+    """
     cur.expect("PROCEDURE")
     cur.expect("DIVISION")
     cur.consume_period()
 
     paragraphs: list[Paragraph] = []
-    while not cur.eof():
-        para = _parse_paragraph(cur)
-        if para is not None:
-            paragraphs.append(para)
+    
+    # Check if next token is a statement verb (direct statements) or paragraph name
+    if not cur.eof():
+        tok = cur.peek()
+        if tok and tok.type in (TokenType.IDENTIFIER, TokenType.KEYWORD):
+            # Check if it looks like a paragraph header (name followed by period)
+            if _is_paragraph_header(cur):
+                # Traditional format with named paragraphs
+                while not cur.eof():
+                    para = _parse_paragraph(cur)
+                    if para is not None:
+                        paragraphs.append(para)
+            else:
+                # Direct statements without paragraph label - create implicit paragraph
+                sentences: list[Statement] = []
+                while not cur.eof():
+                    # If we encounter what looks like a paragraph header, switch modes
+                    if _is_paragraph_header(cur):
+                        # Save the implicit paragraph and switch to named paragraphs
+                        if sentences:
+                            paragraphs.append(Paragraph(name="MAIN", sentences=tuple(sentences)))
+                        # Parse remaining named paragraphs
+                        while not cur.eof():
+                            para = _parse_paragraph(cur)
+                            if para is not None:
+                                paragraphs.append(para)
+                        break
+                    
+                    stmt = _parse_statement(cur)
+                    if stmt is not None:
+                        sentences.append(stmt)
+                    # Consume trailing period
+                    if cur.match_type(TokenType.PERIOD):
+                        cur.advance()
+                
+                # If we finished without finding named paragraphs, save the implicit paragraph
+                if sentences and not any(p.name != "MAIN" for p in paragraphs):
+                    if not paragraphs:  # Only create if we haven't already
+                        paragraphs.append(Paragraph(name="MAIN", sentences=tuple(sentences)))
 
     return ProcDivision(paragraphs=tuple(paragraphs))
 
